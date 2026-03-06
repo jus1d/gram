@@ -69,12 +69,12 @@ let
   gpu-lib = if withGLES then libglvnd else vulkan-loader;
   commonArgs =
     let
-      zedCargoLock = builtins.fromTOML (builtins.readFile ../crates/zed/Cargo.toml);
+      gramCargoLock = builtins.fromTOML (builtins.readFile ../crates/gram/Cargo.toml);
       stdenv' = stdenv;
     in
     rec {
-      pname = "zed-editor";
-      version = zedCargoLock.package.version + "-nightly";
+      pname = "gram-editor";
+      version = gramCargoLock.package.version + "-nightly";
       src = builtins.path {
         path = ../.;
         filter = mkIncludeFilter ../.;
@@ -98,8 +98,9 @@ let
         ++ lib.optionals stdenv'.hostPlatform.isDarwin [
           (cargo-bundle.overrideAttrs (
             new: old: {
-              version = "0.6.1-zed";
+              version = "0.6.1-gram";
               src = fetchFromGitHub {
+              	# TODO
                 owner = "zed-industries";
                 repo = "cargo-bundle";
                 rev = "2be2669972dff3ddd4daf89a2cb29d2d06cad7c7";
@@ -148,7 +149,7 @@ let
           (darwinMinVersionHook "10.15")
         ];
 
-      cargoExtraArgs = "-p zed -p cli --locked --features=gpui/runtime_shaders";
+      cargoExtraArgs = "-p gram -p cli --locked --features=gpui/runtime_shaders";
 
       stdenv =
         pkgs:
@@ -170,11 +171,11 @@ let
         ZSTD_SYS_USE_PKG_CONFIG = true;
         FONTCONFIG_FILE = makeFontsConf {
           fontDirectories = [
-            ../assets/fonts/lilex
-            ../assets/fonts/ibm-plex-sans
+            ../assets/fonts/myna
+            ../assets/fonts/fira-sans
           ];
         };
-        ZED_UPDATE_EXPLANATION = "Zed has been installed using Nix. Auto-updates have thus been disabled.";
+        GRAM_UPDATE_EXPLANATION = "Gram has been installed using Nix. Auto-updates have thus been disabled.";
         RELEASE_VERSION = version;
         LK_CUSTOM_WEBRTC = livekit-libwebrtc;
 
@@ -247,7 +248,7 @@ craneLib.buildPackage (
     # TODO: put this in a separate derivation that depends on src to avoid running it on every build
     preBuild = ''
       ALLOW_MISSING_LICENSES=yes bash script/generate-licenses
-      echo nightly > crates/zed/RELEASE_CHANNEL
+      echo nightly > crates/gram/RELEASE_CHANNEL
     '';
 
     installPhase =
@@ -255,21 +256,21 @@ craneLib.buildPackage (
         ''
           runHook preInstall
 
-          pushd crates/zed
+          pushd crates/gram
           sed -i "s/package.metadata.bundle-nightly/package.metadata.bundle/" Cargo.toml
           export CARGO_BUNDLE_SKIP_BUILD=true
           app_path="$(cargo bundle --profile $CARGO_PROFILE | xargs)"
           popd
 
           mkdir -p $out/Applications $out/bin
-          # Zed expects git next to its own binary
+          # Gram expects git next to its own binary
           ln -s ${git}/bin/git "$app_path/Contents/MacOS/git"
           mv $TARGET_DIR/cli "$app_path/Contents/MacOS/cli"
           mv "$app_path" $out/Applications/
 
           # Physical location of the CLI must be inside the app bundle as this is used
           # to determine which app to start
-          ln -s "$out/Applications/Zed Nightly.app/Contents/MacOS/cli" $out/bin/zed
+          ln -s "$out/Applications/Gram Nightly.app/Contents/MacOS/cli" $out/bin/gram
 
           runHook postInstall
         ''
@@ -278,26 +279,26 @@ craneLib.buildPackage (
           runHook preInstall
 
           mkdir -p $out/bin $out/libexec
-          cp $TARGET_DIR/zed $out/libexec/zed-editor
-          cp $TARGET_DIR/cli  $out/bin/zed
-          ln -s $out/bin/zed $out/bin/zeditor  # home-manager expects the CLI binary to be here
+          cp $TARGET_DIR/gram $out/libexec/gram-editor
+          cp $TARGET_DIR/cli  $out/bin/gram
+          ln -s $out/bin/gram $out/bin/gramitor  # home-manager expects the CLI binary to be here
 
 
-          install -D "crates/zed/resources/app-icon-nightly@2x.png" \
-            "$out/share/icons/hicolor/1024x1024@2x/apps/zed.png"
-          install -D crates/zed/resources/app-icon-nightly.png \
-            $out/share/icons/hicolor/512x512/apps/zed.png
+          install -D "crates/gram/resources/app-icon-nightly@2x.png" \
+            "$out/share/icons/hicolor/1024x1024@2x/apps/gram.png"
+          install -D crates/gram/resources/app-icon-nightly.png \
+            $out/share/icons/hicolor/512x512/apps/gram.png
 
-          # TODO: icons should probably be named "zed-nightly"
+          # TODO: icons should probably be named "gram-nightly"
           (
             export DO_STARTUP_NOTIFY="true"
-            export APP_CLI="zed"
-            export APP_ICON="zed"
-            export APP_NAME="Zed Nightly"
+            export APP_CLI="gram"
+            export APP_ICON="gram"
+            export APP_NAME="Gram Nightly"
             export APP_ARGS="%U"
             mkdir -p "$out/share/applications"
-            ${lib.getExe envsubst} < "crates/zed/resources/zed.desktop.in" > "$out/share/applications/dev.zed.Zed-Nightly.desktop"
-            chmod +x "$out/share/applications/dev.zed.Zed-Nightly.desktop"
+            ${lib.getExe envsubst} < "crates/gram/resources/gram.desktop.in" > "$out/share/applications/dev.gram.Gram-Nightly.desktop"
+            chmod +x "$out/share/applications/dev.gram.Gram-Nightly.desktop"
           )
 
           runHook postInstall
@@ -305,7 +306,7 @@ craneLib.buildPackage (
 
     # TODO: why isn't this also done on macOS?
     postFixup = lib.optionalString stdenv.hostPlatform.isLinux ''
-      wrapProgram $out/libexec/zed-editor --suffix PATH : ${lib.makeBinPath [ nodejs_22 ]}
+      wrapProgram $out/libexec/gram-editor --suffix PATH : ${lib.makeBinPath [ nodejs_22 ]}
     '';
 
     meta = {
@@ -313,7 +314,7 @@ craneLib.buildPackage (
       homepage = "https://zed.dev";
       changelog = "https://zed.dev/releases/preview";
       license = lib.licenses.gpl3Only;
-      mainProgram = "zed";
+      mainProgram = "gram";
       platforms = lib.platforms.linux ++ lib.platforms.darwin;
     };
   }
