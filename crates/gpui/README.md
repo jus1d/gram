@@ -9,7 +9,7 @@ GPUI implementation, and may differ from it in various ways.
 Add the following to your `Cargo.toml`:
 
 ```toml
-gpui = { version = "*" }
+gpui = { git = "https://codeberg.org/GramEditor/gram" }
 ```
 
  - [Ownership and data flow](_ownership_and_data_flow)
