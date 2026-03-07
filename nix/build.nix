@@ -3,7 +3,6 @@
   stdenv,
 
   apple-sdk_15,
-  darwin,
   darwinMinVersionHook,
 
   cargo-about,

@@ -44,7 +44,7 @@
       });
       devShells = forAllSystems (pkgs: {
         default = pkgs.callPackage ./nix/shell.nix {
-          gram-editor = packages.${pkgs.hostPlatform.system}.default;
+          gram-editor = packages.${pkgs.stdenv.hostPlatform.system}.default;
         };
       });
       formatter = forAllSystems (pkgs: pkgs.nixfmt-rfc-style);
