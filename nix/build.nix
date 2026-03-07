@@ -60,6 +60,7 @@ let
         "Cargo.toml"
         ".config" # nextest?
         ".cargo"
+        "docs"
       ];
       firstComp = builtins.head (lib.path.subpath.components relPath);
     in
@@ -74,7 +75,7 @@ let
     in
     rec {
       pname = "gram-editor";
-      version = gramCargoLock.package.version + "-nightly";
+      version = gramCargoLock.package.version + "-dev";
       src = builtins.path {
         path = ../.;
         filter = mkIncludeFilter ../.;
@@ -248,7 +249,7 @@ craneLib.buildPackage (
     # TODO: put this in a separate derivation that depends on src to avoid running it on every build
     preBuild = ''
       ALLOW_MISSING_LICENSES=yes bash script/generate-licenses
-      echo nightly > crates/gram/RELEASE_CHANNEL
+      echo dev > crates/gram/RELEASE_CHANNEL
     '';
 
     installPhase =
@@ -257,7 +258,7 @@ craneLib.buildPackage (
           runHook preInstall
 
           pushd crates/gram
-          sed -i "s/package.metadata.bundle-nightly/package.metadata.bundle/" Cargo.toml
+          sed -i "s/package.metadata.bundle-dev/package.metadata.bundle/" Cargo.toml
           export CARGO_BUNDLE_SKIP_BUILD=true
           app_path="$(cargo bundle --profile $CARGO_PROFILE | xargs)"
           popd
@@ -270,7 +271,7 @@ craneLib.buildPackage (
 
           # Physical location of the CLI must be inside the app bundle as this is used
           # to determine which app to start
-          ln -s "$out/Applications/Gram Nightly.app/Contents/MacOS/cli" $out/bin/gram
+          ln -s "$out/Applications/Gram Dev.app/Contents/MacOS/cli" $out/bin/gram
 
           runHook postInstall
         ''
@@ -284,21 +285,21 @@ craneLib.buildPackage (
           ln -s $out/bin/gram $out/bin/gramitor  # home-manager expects the CLI binary to be here
 
 
-          install -D "crates/gram/resources/app-icon-nightly@2x.png" \
+          install -D "crates/gram/resources/app-icon-dev@2x.png" \
             "$out/share/icons/hicolor/1024x1024@2x/apps/gram.png"
-          install -D crates/gram/resources/app-icon-nightly.png \
+          install -D crates/gram/resources/app-icon-dev.png \
             $out/share/icons/hicolor/512x512/apps/gram.png
 
-          # TODO: icons should probably be named "gram-nightly"
+          # TODO: icons should probably be named "gram-dev"
           (
             export DO_STARTUP_NOTIFY="true"
             export APP_CLI="gram"
             export APP_ICON="gram"
-            export APP_NAME="Gram Nightly"
+            export APP_NAME="Gram Dev"
             export APP_ARGS="%U"
             mkdir -p "$out/share/applications"
-            ${lib.getExe envsubst} < "crates/gram/resources/gram.desktop.in" > "$out/share/applications/dev.gram.Gram-Nightly.desktop"
-            chmod +x "$out/share/applications/dev.gram.Gram-Nightly.desktop"
+            ${lib.getExe envsubst} < "crates/gram/resources/gram.desktop.in" > "$out/share/applications/dev.gram.Gram-Dev.desktop"
+            chmod +x "$out/share/applications/dev.gram.Gram-Dev.desktop"
           )
 
           runHook postInstall
