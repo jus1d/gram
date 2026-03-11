@@ -51,5 +51,9 @@
       overlays.default = final: _: {
         gram-editor = mkGram final;
       };
+    } // {
+      hydraJobs = {
+				gram-editor = self.packages.x86_64-linux.default;
+      };
     };
 }
