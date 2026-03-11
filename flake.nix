@@ -36,15 +36,14 @@
           crane = crane.mkLib pkgs;
           rustToolchain = rustBin.fromRustupToolchainFile ./rust-toolchain.toml;
         };
-    in
-    rec {
+    in {
       packages = forAllSystems (pkgs: rec {
         default = mkGram pkgs;
         debug = default.override { profile = "dev"; };
       });
       devShells = forAllSystems (pkgs: {
         default = pkgs.callPackage ./nix/shell.nix {
-          gram-editor = packages.${pkgs.stdenv.hostPlatform.system}.default;
+          gram-editor = self.packages.${pkgs.stdenv.hostPlatform.system}.default;
         };
       });
       formatter = forAllSystems (pkgs: pkgs.nixfmt-rfc-style);

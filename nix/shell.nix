@@ -43,13 +43,11 @@
         })).env; # exfil `env`; it's not in drvAttrs
     in
     (removeAttrs baseEnvs [
-      "LK_CUSTOM_WEBRTC" # download the staticlib during the build as usual
-      "GRAM_UPDATE_EXPLANATION" # allow auto-updates
       "CARGO_PROFILE" # let you specify the profile
       "TARGET_DIR"
     ])
     // {
-      # note: different than `$FONTCONFIG_FILE` in `build.nix` – this refers to relative paths
+      # note: different than `$FONTCONFIG_FILE` in `build.nix` - this refers to relative paths
       # outside the nix store instead of to `$src`
       FONTCONFIG_FILE = makeFontsConf {
         fontDirectories = [

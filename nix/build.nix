@@ -17,7 +17,6 @@
   makeFontsConf,
   makeWrapper,
 
-  alsa-lib,
   cmake,
   curl,
   fontconfig,
@@ -26,7 +25,6 @@
   libgit2,
   libglvnd,
   libxkbcommon,
-  livekit-libwebrtc,
   nodejs_22,
   openssl,
   perl,
@@ -97,7 +95,7 @@ let
       ++ lib.optionals stdenv'.hostPlatform.isDarwin [
         (cargo-bundle.overrideAttrs (
           new: old: {
-            version = "0.6.1-gram";
+            version = "0.6.1-zed";
             src = fetchFromGitHub {
               # TODO
               owner = "zed-industries";
@@ -135,7 +133,6 @@ let
         zstd
       ]
       ++ lib.optionals stdenv'.hostPlatform.isLinux [
-        alsa-lib
         libxkbcommon
         wayland
         gpu-lib
@@ -173,9 +170,8 @@ let
             ../assets/fonts/fira-sans
           ];
         };
-        GRAM_UPDATE_EXPLANATION = "Gram has been installed using Nix. Auto-updates have thus been disabled.";
+        GRAM_NO_BUNDLED_UNINSTALL = "Use nix to uninstall gram";
         RELEASE_VERSION = version;
-        LK_CUSTOM_WEBRTC = livekit-libwebrtc;
 
         CARGO_PROFILE = profile;
         # need to handle some profiles specially https://github.com/rust-lang/cargo/issues/11053
@@ -204,7 +200,6 @@ let
         inherit src cargoLock;
         overrideVendorGitCheckout =
           let
-            hasWebRtcSys = builtins.any (crate: crate.name == "webrtc-sys");
             # we can't set $RUSTFLAGS because that clobbers the cargo config
             # see https://github.com/rust-lang/cargo/issues/5376#issuecomment-2163350032
             glesConfig = builtins.toFile "config.toml" ''
@@ -245,7 +240,6 @@ craneLib.buildPackage (
     # TODO: put this in a separate derivation that depends on src to avoid running it on every build
     preBuild = ''
       ALLOW_MISSING_LICENSES=yes bash script/generate-licenses
-      echo dev > crates/gram/RELEASE_CHANNEL
     '';
 
     installPhase =
@@ -267,7 +261,7 @@ craneLib.buildPackage (
 
           # Physical location of the CLI must be inside the app bundle as this is used
           # to determine which app to start
-          ln -s "$out/Applications/Gram Dev.app/Contents/MacOS/cli" $out/bin/gram
+          ln -s "$out/Applications/Gram.app/Contents/MacOS/cli" $out/bin/gram
 
           runHook postInstall
         ''
@@ -278,24 +272,24 @@ craneLib.buildPackage (
           mkdir -p $out/bin $out/libexec
           cp $TARGET_DIR/gram $out/libexec/gram-editor
           cp $TARGET_DIR/cli  $out/bin/gram
-          ln -s $out/bin/gram $out/bin/gramitor  # home-manager expects the CLI binary to be here
+          ln -s $out/bin/gram $out/bin/gram-editor
 
 
-          install -D "crates/gram/resources/app-icon-dev@2x.png" \
+          install -D "crates/gram/resources/app-icon@2x.png" \
             "$out/share/icons/hicolor/1024x1024@2x/apps/gram.png"
-          install -D crates/gram/resources/app-icon-dev.png \
+          install -D crates/gram/resources/app-icon.png \
             $out/share/icons/hicolor/512x512/apps/gram.png
 
-          # TODO: icons should probably be named "gram-dev"
+          # TODO: icons should probably be named "gram"
           (
             export DO_STARTUP_NOTIFY="true"
             export APP_CLI="gram"
             export APP_ICON="gram"
-            export APP_NAME="Gram Dev"
+            export APP_NAME="Gram"
             export APP_ARGS="%U"
             mkdir -p "$out/share/applications"
-            ${lib.getExe envsubst} < "crates/gram/resources/gram.desktop.in" > "$out/share/applications/dev.gram.Gram-Dev.desktop"
-            chmod +x "$out/share/applications/dev.gram.Gram-Dev.desktop"
+            ${lib.getExe envsubst} < "crates/gram/resources/gram.desktop.in" > "$out/share/applications/app.liten.Gram-Dev.desktop"
+            chmod +x "$out/share/applications/app.liten.Gram.desktop"
           )
 
           runHook postInstall
@@ -307,9 +301,9 @@ craneLib.buildPackage (
     '';
 
     meta = {
-      description = "High-performance, multiplayer code editor from the creators of Atom and Tree-sitter";
-      homepage = "https://zed.dev";
-      changelog = "https://zed.dev/releases/preview";
+      description = "A code editor for humanoid apes and grumpy toads";
+      homepage = "https://gram.liten.app/";
+      changelog = "https://codeberg.org/GramEditor/gram/releases/tag/${version}";
       license = lib.licenses.gpl3Only;
       mainProgram = "gram";
       platforms = lib.platforms.linux ++ lib.platforms.darwin;
