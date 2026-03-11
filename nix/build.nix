@@ -60,7 +60,6 @@ let
         ".config" # nextest?
         ".cargo"
         "docs"
-        "README.md"
       ];
       firstComp = builtins.head (lib.path.subpath.components relPath);
     in

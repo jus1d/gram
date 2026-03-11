@@ -12166,8 +12166,8 @@ dependencies = [
 
 [[package]]
 name = "tree-sitter-sequel"
-version = "0.3.8"
-source = "git+https://github.com/DerekStride/tree-sitter-sql?rev=4a99c73f5384f2be10adc55208c84d95a7eb1137#4a99c73f5384f2be10adc55208c84d95a7eb1137"
+version = "0.3.11"
+source = "git+https://git.vulpecula.zone/tasiaiso/tree-sitter-sql?rev=fc049b50339d3cefecae76f2e4002a23b3cf834d#fc049b50339d3cefecae76f2e4002a23b3cf834d"
 dependencies = [
  "cc",
  "tree-sitter-language",
