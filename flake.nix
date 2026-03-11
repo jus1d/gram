@@ -1,5 +1,5 @@
 {
-  description = "High-performance, multiplayer code editor from the creators of Atom and Tree-sitter";
+  description = "A code editor for humanoid apes and grumpy toads";
 
   inputs = {
     nixpkgs.url = "https://channels.nixos.org/nixpkgs-unstable/nixexprs.tar.xz";
@@ -52,15 +52,4 @@
         gram-editor = mkGram final;
       };
     };
-
-  nixConfig = {
-    # extra-substituters = [
-    #   "https://zed.cachix.org"
-    #   "https://cache.garnix.io"
-    # ];
-    # extra-trusted-public-keys = [
-    #   "gram.cachix.org-1:/pHQ6dpMsAZk2DiP4WCL0p9YDNKWj2Q5FL20bNmw1cU="
-    #   "cache.garnix.io:CTFPyKSLcx5RMJKfLo5EEPUObbA78b0YQ2DTCJXqr9g="
-    # ];
-  };
 }
