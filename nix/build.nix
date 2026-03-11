@@ -207,24 +207,11 @@ let
               rustflags = ["--cfg", "gles"]
             '';
 
-            # `webrtc-sys` expects a staticlib; nixpkgs' `livekit-webrtc` has been patched to
-            # produce a `dylib`... patching `webrtc-sys`'s build script is the easier option
-            # TODO: send livekit sdk a PR to make this configurable
-            postPatch = ''
-              substituteInPlace webrtc-sys/build.rs --replace-fail \
-                "cargo:rustc-link-lib=static=webrtc" "cargo:rustc-link-lib=dylib=webrtc"
-            ''
-            + lib.optionalString withGLES ''
+            postPatch = lib.optionalString withGLES ''
               cat ${glesConfig} >> .cargo/config/config.toml
             '';
           in
-          crates: drv:
-          if hasWebRtcSys crates then
-            drv.overrideAttrs (o: {
-              postPatch = (o.postPatch or "") + postPatch;
-            })
-          else
-            drv;
+          crates: drv: drv;
       };
     };
   cargoArtifacts = craneLib.buildDepsOnly commonArgs;
@@ -303,7 +290,7 @@ craneLib.buildPackage (
     meta = {
       description = "A code editor for humanoid apes and grumpy toads";
       homepage = "https://gram.liten.app/";
-      changelog = "https://codeberg.org/GramEditor/gram/releases/tag/${version}";
+      changelog = "https://codeberg.org/GramEditor/gram/releases/";
       license = lib.licenses.gpl3Only;
       mainProgram = "gram";
       platforms = lib.platforms.linux ++ lib.platforms.darwin;
