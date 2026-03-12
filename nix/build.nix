@@ -275,7 +275,7 @@ craneLib.buildPackage (
             export APP_NAME="Gram"
             export APP_ARGS="%U"
             mkdir -p "$out/share/applications"
-            ${lib.getExe envsubst} < "crates/gram/resources/gram.desktop.in" > "$out/share/applications/app.liten.Gram-Dev.desktop"
+            ${lib.getExe envsubst} < "crates/gram/resources/gram.desktop.in" > "$out/share/applications/app.liten.Gram.desktop"
             chmod +x "$out/share/applications/app.liten.Gram.desktop"
           )
 
