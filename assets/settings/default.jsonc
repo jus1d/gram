@@ -128,7 +128,7 @@
   //         "restore_on_startup": "last_workspace",
   //  4. Do not restore previous workspaces
   //         "restore_on_startup": "none",
-  "restore_on_startup": "launchpad",
+  "restore_on_startup": "last_session",
   // Whether to attempt to restore previous file's state when opening it again.
   // The state is stored per pane.
   // When disabled, defaults are applied instead of the state restoration.
@@ -650,9 +650,9 @@
     // Spacing between worktree entries in the project panel. Can be 'comfortable' or 'standard'.
     "entry_spacing": "comfortable",
     // Whether to show file icons in the project panel.
-    "file_icons": false,
+    "file_icons": true,
     // Whether to show folder icons or chevrons for directories in the project panel.
-    "folder_icons": false,
+    "folder_icons": true,
     // Whether to show the git status in the project panel.
     "git_status": true,
     // Amount of indentation for nested items.
