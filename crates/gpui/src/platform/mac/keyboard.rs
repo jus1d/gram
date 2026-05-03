@@ -1,18 +1,24 @@
 use collections::HashMap;
 use std::ffi::{CStr, c_void};
 
+use core_foundation::{
+    array::{CFArrayGetCount, CFArrayGetValueAtIndex, CFArrayRef},
+    base::TCFType,
+    string::{CFString, CFStringRef},
+};
 use objc::{msg_send, runtime::Object, sel, sel_impl};
 
 use crate::{KeybindingKeystroke, Keystroke, PlatformKeyboardLayout, PlatformKeyboardMapper};
 
 use super::{
     TISCopyCurrentKeyboardLayoutInputSource, TISGetInputSourceProperty, kTISPropertyInputSourceID,
-    kTISPropertyLocalizedName,
+    kTISPropertyInputSourceLanguages, kTISPropertyLocalizedName,
 };
 
 pub(crate) struct MacKeyboardLayout {
     id: String,
     name: String,
+    language: String,
 }
 
 pub(crate) struct MacKeyboardMapper {
@@ -26,6 +32,10 @@ impl PlatformKeyboardLayout for MacKeyboardLayout {
 
     fn name(&self) -> &str {
         &self.name
+    }
+
+    fn language(&self) -> &str {
+        &self.language
     }
 }
 
@@ -69,7 +79,26 @@ impl MacKeyboardLayout {
             let name: *const std::os::raw::c_char = msg_send![name, UTF8String];
             let name = CStr::from_ptr(name).to_str().unwrap().to_string();
 
-            Self { id, name }
+            let languages = TISGetInputSourceProperty(
+                current_keyboard,
+                kTISPropertyInputSourceLanguages as *const c_void,
+            ) as CFArrayRef;
+            let language = if !languages.is_null() && CFArrayGetCount(languages) > 0 {
+                let value = CFArrayGetValueAtIndex(languages, 0) as CFStringRef;
+                if value.is_null() {
+                    String::new()
+                } else {
+                    CFString::wrap_under_get_rule(value).to_string()
+                }
+            } else {
+                String::new()
+            };
+
+            Self {
+                id,
+                name,
+                language,
+            }
         }
     }
 }

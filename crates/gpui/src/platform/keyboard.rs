@@ -8,6 +8,11 @@ pub trait PlatformKeyboardLayout {
     fn id(&self) -> &str;
     /// Get the keyboard layout display name
     fn name(&self) -> &str;
+    /// Get the BCP-47 language code of the keyboard layout (e.g. "en", "ru").
+    /// Returns an empty string if not implemented on the current platform.
+    fn language(&self) -> &str {
+        ""
+    }
 }
 
 /// A trait for platform-specific keyboard mappings

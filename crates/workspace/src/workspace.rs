@@ -5648,6 +5648,10 @@ impl Render for Workspace {
         let mut context = KeyContext::new_with_defaults();
         context.add("Workspace");
         context.set("keyboard_layout", cx.keyboard_layout().name().to_string());
+        let layout_language = cx.keyboard_layout().language();
+        if !layout_language.is_empty() {
+            context.set("layout", layout_language.to_string());
+        }
         if let Some(status) = self
             .debugger_provider
             .as_ref()
